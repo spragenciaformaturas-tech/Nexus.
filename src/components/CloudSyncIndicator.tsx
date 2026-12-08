@@ -74,15 +74,15 @@ export const CloudSyncIndicator: React.FC = () => {
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className={`px-2.5 py-1.5 rounded-lg border transition-all cursor-pointer flex items-center space-x-1.5 text-[10px] font-mono font-bold whitespace-nowrap ${buttonClasses}`}
+        className={`px-2 py-1 rounded-md border transition-all cursor-pointer flex items-center space-x-1.5 text-[10px] font-mono font-bold whitespace-nowrap ${buttonClasses}`}
         title={lastError || 'Status da sincronização com o Supabase (public.nexus_kv)'}
       >
         {icon}
-        <span className="hidden xl:inline">{label}</span>
+        <span className="hidden sm:inline">{label}</span>
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 top-full mt-2 w-80 bg-[#171717] border border-[#262626] rounded-xl shadow-2xl p-4 z-50 text-white space-y-3">
+        <div className="absolute right-0 top-full mt-2 w-80 max-w-[calc(100vw-2rem)] bg-[#171717] border border-[#262626] rounded-xl shadow-2xl p-4 z-50 text-white space-y-3">
           <div className="flex items-center justify-between pb-2.5 border-b border-[#222222]">
             <div className="flex items-center gap-2">
               <Cloud className="w-4 h-4 text-[#C9A227]" />
