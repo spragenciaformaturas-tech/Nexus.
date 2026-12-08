@@ -4,6 +4,7 @@ import { Comissao, Tarefa, Reuniao } from '../types';
 import { useAuth, getRoleBadgeInfo, canAccessModule } from '../core/auth';
 import { useFinancialPrivacy } from '../core/privacy/useFinancialPrivacy';
 import { getTodayStrSaoPaulo } from '../utils/dateUtils';
+import { CloudSyncIndicator } from './CloudSyncIndicator';
 
 interface HeaderProps {
   comissoes: Comissao[];
@@ -142,7 +143,7 @@ export default function Header({
           </div>
 
           {/* Navigation Links - Centered, spacious & clean */}
-          <nav className="hidden md:flex items-center space-x-7 lg:space-x-9 h-full" id="main-navigation">
+          <nav className="flex items-center space-x-5 lg:space-x-8 h-full overflow-x-auto nexus-scrollbar px-2" id="main-navigation">
             {[
               { id: 'dashboard', label: 'Dashboard' },
               { id: 'central360', label: 'Central 360°' },
@@ -158,7 +159,7 @@ export default function Header({
                   key={tab.id}
                   id={`tab-${tab.id}`}
                   onClick={() => onNavigate(tab.id)}
-                  className={`relative h-full flex items-center text-xs font-semibold tracking-wider uppercase transition-all duration-200 cursor-pointer ${
+                  className={`relative h-full flex items-center whitespace-nowrap shrink-0 text-xs font-semibold tracking-wider uppercase transition-all duration-200 cursor-pointer ${
                     isActive
                       ? 'text-[#C9A227]'
                       : 'text-[#A0A0A0] hover:text-white'
@@ -175,6 +176,9 @@ export default function Header({
 
           {/* Right Section: Alerts Notification & Profile with generous horizontal spacing */}
           <div className="flex items-center space-x-3.5 sm:space-x-5 shrink-0 pl-6 lg:pl-10">
+
+            {/* Cloud Sync Status Indicator (public.nexus_kv) */}
+            <CloudSyncIndicator />
 
             {/* Global Search Button Trigger */}
             <button
@@ -279,7 +283,7 @@ export default function Header({
               </button>
               <div className="hidden lg:block text-left">
                 <div className="text-xs font-bold text-white leading-none flex items-center gap-1.5">
-                  <span>{user?.name || 'Amanda Souza'}</span>
+                  <span>{user?.name || 'Administrador NEXUS'}</span>
                   {roleInfo && (
                     <span className={`text-[8px] font-mono px-1 rounded uppercase font-bold tracking-widest border ${roleInfo.colorClass}`}>
                       {roleInfo.label}

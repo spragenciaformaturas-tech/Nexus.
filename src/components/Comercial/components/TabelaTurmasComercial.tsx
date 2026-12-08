@@ -211,7 +211,7 @@ export const TabelaTurmasComercial: React.FC<TabelaTurmasComercialProps> = ({
       </div>
 
       {/* 7. FILTROS DE ETAPAS (Todas, Prospecção, Negociação, Assinado, Arrecadação, Pré-evento, Concluído, 🔴 Cancelado) */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-thin">
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-2 nexus-scrollbar-x">
         {[
           { id: 'all', label: 'Todas as Turmas', count: contagemPorEtapa.all },
           { id: 'prospeccao', label: 'Prospecção', count: contagemPorEtapa.prospeccao },
@@ -262,8 +262,8 @@ export const TabelaTurmasComercial: React.FC<TabelaTurmasComercialProps> = ({
           </p>
         </div>
       ) : (
-        <div className="overflow-x-auto border border-[#262626] rounded-xl">
-          <table className="w-full text-left text-xs">
+        <div className="overflow-x-auto overflow-y-auto max-h-[560px] nexus-scrollbar border border-[#262626] rounded-xl">
+          <table className="w-full min-w-[820px] text-left text-xs">
             <thead className="bg-[#121212] text-zinc-400 font-mono uppercase text-[10px] border-b border-[#262626]">
               <tr>
                 <th className="px-4 py-3">Turma & Curso</th>

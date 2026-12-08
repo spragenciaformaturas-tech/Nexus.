@@ -872,7 +872,7 @@ export default function GestaoDeslocamentos(props: GestaoDeslocamentosProps) {
         </div>
 
         {/* Sub-Tabs Bar */}
-        <div className="flex items-center space-x-1 mt-6 border-t border-[#222222] pt-4 overflow-x-auto no-scrollbar">
+        <div className="flex items-center space-x-1 mt-6 border-t border-[#222222] pt-4 overflow-x-auto nexus-scrollbar-x pb-2">
           {[
             { id: 'visao_geral', label: 'Visão Geral', icon: TrendingUp },
             { id: 'dashboard_financeiro', label: 'Dashboard Financeiro', icon: LayoutDashboard },

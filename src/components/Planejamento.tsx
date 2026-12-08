@@ -152,7 +152,7 @@ export default function Planejamento({
     <div className="space-y-6" id="planejamento-module">
       
       {/* SECTION TABS HEADER */}
-      <div className="flex border-b border-[#2A2A2A] pb-0.5 space-x-6 overflow-x-auto scrollbar-none">
+      <div className="flex border-b border-[#2A2A2A] pb-1 space-x-6 overflow-x-auto nexus-scrollbar-x">
         {[
           { id: 'agenda', label: 'Agenda Integrada', icon: Calendar },
           { id: 'checklist', label: 'Gestão de Pré-Eventos', icon: CheckSquare },

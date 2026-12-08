@@ -1,6 +1,7 @@
 import React from 'react';
 import { Comissao, PreEvento, PreEventoStatusNovo } from '../types';
 import { Calendar as CalendarIcon, PlusCircle, Clock, User, CheckSquare, Edit, Trash2, X, AlertCircle, AlertTriangle, CheckCircle2, XCircle } from 'lucide-react';
+import { addDaysToDate, getTodayStrSaoPaulo } from '../utils/dateUtils';
 
 interface GestaoPreEventosProps {
   preEventos: PreEvento[];
@@ -21,16 +22,19 @@ export default function GestaoPreEventos({
   selectedPreEventoIdFromArg,
   onClearNavArg
 }: GestaoPreEventosProps) {
-  // View states
+  const TODAY_STR = getTodayStrSaoPaulo();
+  const DEFAULT_EVENT_DATE = addDaysToDate(TODAY_STR, 30);
+
+  // Form states
   const [showForm, setShowForm] = React.useState(false);
   const [editingId, setEditingId] = React.useState<string | null>(null);
 
-  // Form states
+  // Form fields
   const [name, setName] = React.useState('');
   const [comissaoId, setComissaoId] = React.useState('');
-  const [date, setDate] = React.useState('2026-08-15');
+  const [date, setDate] = React.useState(DEFAULT_EVENT_DATE);
   const [responsavel, setResponsavel] = React.useState('');
-  const [deadlineDate, setDeadlineDate] = React.useState('2026-07-07');
+  const [deadlineDate, setDeadlineDate] = React.useState(TODAY_STR);
   const [description, setDescription] = React.useState('');
   const [status, setStatus] = React.useState<PreEventoStatusNovo>('planejado');
 
@@ -56,11 +60,9 @@ export default function GestaoPreEventos({
     }
   }, [formandosAderidos, valorPorFormando, isManualTotal]);
 
-  // Calendar Year & Month (Defaults to August 2026 since seed events are there)
-  const [currentYear, setCurrentYear] = React.useState(2026);
-  const [currentMonth, setCurrentMonth] = React.useState(7); // 0-indexed: 7 = August
-
-  const TODAY_STR = '2026-07-07';
+  // Calendar Year & Month (Defaults to current year/month)
+  const [currentYear, setCurrentYear] = React.useState(() => Number(TODAY_STR.split('-')[0]));
+  const [currentMonth, setCurrentMonth] = React.useState(() => Number(TODAY_STR.split('-')[1]) - 1);
 
   const getDaysRemaining = (deadlineDateStr: string, todayStr: string = TODAY_STR) => {
     const d1 = new Date(todayStr + 'T12:00:00');
@@ -77,7 +79,7 @@ export default function GestaoPreEventos({
         setEditingId(null);
         setName('');
         setComissaoId('');
-        setDate('2026-08-15');
+        setDate(DEFAULT_EVENT_DATE);
         setResponsavel('');
         setDeadlineDate(TODAY_STR);
         setDescription('');
@@ -189,7 +191,7 @@ export default function GestaoPreEventos({
     // Reset fields
     setName('');
     setComissaoId('');
-    setDate('2026-08-15');
+    setDate(DEFAULT_EVENT_DATE);
     setResponsavel('');
     setDeadlineDate(TODAY_STR);
     setDescription('');
@@ -519,7 +521,7 @@ export default function GestaoPreEventos({
                     setEditingId(null);
                     setName('');
                     setComissaoId(comissoes[0]?.id || '');
-                    setDate('2026-08-15');
+                    setDate(DEFAULT_EVENT_DATE);
                     setResponsavel('');
                     setDeadlineDate(TODAY_STR);
                     setDescription('');
@@ -546,8 +548,8 @@ export default function GestaoPreEventos({
                 Nenhum pré-evento cadastrado.
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border-collapse">
+              <div className="overflow-x-auto overflow-y-auto max-h-[520px] nexus-scrollbar">
+                <table className="w-full min-w-[720px] text-left text-xs border-collapse">
                   <thead>
                     <tr className="border-b border-[#2A2A2A] text-[#7A7A7A] font-bold font-mono uppercase tracking-wider text-[10px]">
                       <th className="py-3 px-3">Pré-Evento</th>
@@ -683,7 +685,7 @@ export default function GestaoPreEventos({
                     setEditingId(null);
                     setName('');
                     setComissaoId('');
-                    setDate('2026-08-15');
+                    setDate(DEFAULT_EVENT_DATE);
                     setResponsavel('');
                     setDeadlineDate(TODAY_STR);
                     setDescription('');
@@ -759,7 +761,7 @@ export default function GestaoPreEventos({
                     type="text"
                     value={responsavel}
                     onChange={e => setResponsavel(e.target.value)}
-                    placeholder="Ex: Carlos Augusto (Diretor Comercial)"
+                    placeholder="Nome do responsável pelo pré-evento"
                     className="w-full bg-[#0B0B0B] border border-[#2A2A2A] text-white text-xs rounded-xl px-3.5 py-2.5 focus:outline-none focus:border-[#C9A227] transition-colors"
                     required
                   />

@@ -171,7 +171,7 @@ export const DetalheTurma360: React.FC<DetalheTurma360Props> = ({
       </div>
 
       {/* 3. SUB TABS */}
-      <div className="flex border-b border-[#2A2A2A] space-x-4 overflow-x-auto">
+      <div className="flex border-b border-[#2A2A2A] space-x-4 overflow-x-auto nexus-scrollbar-x pb-1">
         {[
           { id: 'geral', label: 'Resumo Geral & Transição' },
           { id: 'checklists', label: `Checklists (${metrics.checklistProgressPercent}%)` },
@@ -386,7 +386,7 @@ export const DetalheTurma360: React.FC<DetalheTurma360Props> = ({
       )}
 
       {activeSubTab === 'historico' && (
-        <div className="bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl p-4 space-y-3 max-h-60 overflow-y-auto">
+        <div className="bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl p-4 space-y-3 max-h-72 overflow-y-auto nexus-scrollbar">
           <span className="text-xs font-bold text-white uppercase block border-b border-[#2A2A2A] pb-2">
             Linha do Tempo Auditável (Histórico)
           </span>

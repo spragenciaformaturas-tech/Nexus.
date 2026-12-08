@@ -141,8 +141,8 @@ export const RbacPermissionsTab: React.FC<RbacPermissionsTabProps> = ({ isAdminU
           Matriz de Acesso aos Módulos do Sistema
         </h3>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-[#A0A0A0]">
+        <div className="overflow-x-auto overflow-y-auto max-h-[520px] nexus-scrollbar">
+          <table className="w-full min-w-[760px] text-left text-xs text-[#A0A0A0]">
             <thead className="bg-[#0B0B0B] text-[#7A7A7A] uppercase font-mono text-[10px] border-b border-[#222222]">
               <tr>
                 <th className="py-3 px-4">Módulo / Funcionalidade</th>

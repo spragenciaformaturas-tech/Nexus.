@@ -23,21 +23,83 @@
 }
 
 /* Custom scrollbars for clean command center dashboards */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #3A3A3A #121212;
+}
+
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: #121212;
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #222222;
-  border-radius: 4px;
+  background: #3A3A3A;
+  border-radius: 9999px;
+  border: 1px solid #1C1C1C;
 }
 
 ::-webkit-scrollbar-thumb:hover {
+  background: #C9A227;
+}
+
+::-webkit-scrollbar-corner {
+  background: #0B0B0B;
+}
+
+/* Prominent scrollbar for extensive lists, tables, and icon bars */
+.nexus-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #424242 #141414;
+}
+
+.nexus-scrollbar::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+.nexus-scrollbar::-webkit-scrollbar-track {
+  background: #141414;
+  border-radius: 9999px;
+}
+
+.nexus-scrollbar::-webkit-scrollbar-thumb {
+  background: #3D3D3D;
+  border-radius: 9999px;
+  border: 2px solid #141414;
+}
+
+.nexus-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #C9A227;
+}
+
+.nexus-scrollbar-x {
+  scrollbar-width: auto;
+  scrollbar-color: #4A4A4A #141414;
+}
+
+.nexus-scrollbar-x::-webkit-scrollbar {
+  height: 10px;
+}
+
+.nexus-scrollbar-x::-webkit-scrollbar-track {
+  background: #141414;
+  border-radius: 9999px;
+  border: 1px solid #242424;
+}
+
+.nexus-scrollbar-x::-webkit-scrollbar-thumb {
+  background: #424242;
+  border-radius: 9999px;
+  border: 2px solid #141414;
+}
+
+.nexus-scrollbar-x::-webkit-scrollbar-thumb:hover {
   background: #C9A227;
 }
 

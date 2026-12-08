@@ -225,7 +225,7 @@ export const EditarTurmaModal: React.FC<EditarTurmaModalProps> = ({
                 <label className="block text-[10px] font-mono text-[#7A7A7A] uppercase mb-1">Responsável Comercial</label>
                 <input
                   type="text"
-                  placeholder="Ex: Carlos Mello"
+                  placeholder="Nome do responsável comercial"
                   value={formData.responsavelComercial || formData.andamentoResponsible || ''}
                   onChange={(e) => {
                     handleChange('responsavelComercial', e.target.value);
@@ -243,7 +243,7 @@ export const EditarTurmaModal: React.FC<EditarTurmaModalProps> = ({
                 <label className="block text-[10px] font-mono text-[#7A7A7A] uppercase mb-1">Resp. Atendimento</label>
                 <input
                   type="text"
-                  placeholder="Ex: Amanda Souza"
+                  placeholder="Nome do responsável pelo atendimento"
                   value={formData.atendimentoResponsavel || ''}
                   onChange={(e) => handleChange('atendimentoResponsavel', e.target.value)}
                   className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl p-2.5 text-white focus:outline-none focus:border-[#C9A227]"
@@ -254,7 +254,7 @@ export const EditarTurmaModal: React.FC<EditarTurmaModalProps> = ({
                 <label className="block text-[10px] font-mono text-[#7A7A7A] uppercase mb-1">Resp. Financeiro</label>
                 <input
                   type="text"
-                  placeholder="Ex: Carlos Mello"
+                  placeholder="Nome do responsável financeiro"
                   value={formData.financeiroResponsavel || ''}
                   onChange={(e) => handleChange('financeiroResponsavel', e.target.value)}
                   className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl p-2.5 text-white focus:outline-none focus:border-[#C9A227]"

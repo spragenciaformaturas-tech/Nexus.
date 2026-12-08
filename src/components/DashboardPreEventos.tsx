@@ -1,6 +1,7 @@
 import React from 'react';
 import { Comissao, PreEvento } from '../types';
 import { Calendar, PlusCircle, Clock, ArrowRight, User, AlertCircle, CheckCircle2, AlertTriangle, Play } from 'lucide-react';
+import { getTodayStrSaoPaulo } from '../utils/dateUtils';
 
 interface DashboardPreEventosProps {
   preEventos: PreEvento[];
@@ -19,7 +20,7 @@ export default function DashboardPreEventos({
     return [...preEventos].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
   }, [preEventos]);
 
-  const getDaysRemaining = (deadlineDateStr: string, todayStr: string = '2026-07-07') => {
+  const getDaysRemaining = (deadlineDateStr: string, todayStr: string = getTodayStrSaoPaulo()) => {
     const d1 = new Date(todayStr + 'T12:00:00');
     const d2 = new Date(deadlineDateStr + 'T12:00:00');
     const diffTime = d2.getTime() - d1.getTime();

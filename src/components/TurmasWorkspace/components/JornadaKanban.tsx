@@ -35,7 +35,8 @@ export const JornadaKanban: React.FC<JornadaKanbanProps> = ({
   return (
     <div className="space-y-6">
       {/* KANBAN COLUMNS */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-4 overflow-x-auto pb-2">
+      <div className="overflow-x-auto nexus-scrollbar-x pb-3">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-4 md:min-w-[1000px]">
         {KANBAN_PHASES.map((col) => {
           const colTurmas = comissoes.filter(c => c.phase === col.id);
           const colValue = colTurmas.reduce((acc, c) => acc + (c.projectValue || 0), 0);
@@ -63,7 +64,7 @@ export const JornadaKanban: React.FC<JornadaKanbanProps> = ({
               </div>
 
               {/* Cards in Column */}
-              <div className="space-y-3 flex-1 overflow-y-auto pr-1">
+              <div className="space-y-3 flex-1 max-h-[560px] overflow-y-auto nexus-scrollbar pr-1">
                 {colTurmas.length === 0 ? (
                   <div className="text-center py-8 text-[#525252] text-[11px] font-mono">
                     Sem turmas
@@ -134,6 +135,7 @@ export const JornadaKanban: React.FC<JornadaKanbanProps> = ({
             </div>
           );
         })}
+        </div>
       </div>
     </div>
   );

@@ -24,12 +24,12 @@ if (isSupabaseConfigured()) {
         autoRefreshToken: true,
       },
     });
-    console.info('[Supabase] Conectado com sucesso ao Supabase Cloud Beta.');
+    console.info('[Supabase] Cliente inicializado com variáveis de ambiente.');
   } catch (err) {
     console.warn('[Supabase] Erro ao inicializar o cliente Supabase:', err);
   }
 } else {
-  console.info('[Supabase] Modo Híbrido ativado: operando com banco local resiliente.');
+  console.info('[Supabase] Variáveis de ambiente ausentes: operando em modo local.');
 }
 
 export const supabase = client;

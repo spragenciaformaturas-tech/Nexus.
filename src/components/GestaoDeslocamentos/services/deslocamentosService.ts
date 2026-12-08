@@ -7,6 +7,7 @@ import {
 import { 
   normalizeEntityList, createBaseRecord, updateBaseRecord 
 } from '../../../utils/entityUtils';
+import { nexusCloudSync } from '../../../core/supabase/nexusCloudSync';
 
 const STORAGE_KEYS = {
   VIAGENS: 'ops_v3_viagens',
@@ -26,12 +27,12 @@ export class DeslocamentosService {
     if (!forcedClean) {
       localStorage.setItem(STORAGE_KEYS.CLEANED_FLAG, 'true');
       const normViagens = normalizeEntityList(INITIAL_VIAGENS as any[]);
-      this.saveViagens(normViagens);
+      this.saveViagens(normViagens, false);
       this.saveVeiculo({
         ...(INITIAL_VEICULO as any),
         manutencoes: normalizeEntityList((INITIAL_VEICULO as any).manutencoes || [])
-      });
-      this.saveRotas(normalizeEntityList(INITIAL_ROTAS as any[]));
+      }, false);
+      this.saveRotas(normalizeEntityList(INITIAL_ROTAS as any[]), false);
       return normViagens;
     }
 
@@ -46,15 +47,18 @@ export class DeslocamentosService {
     }
 
     const norm = normalizeEntityList(INITIAL_VIAGENS as any[]);
-    this.saveViagens(norm);
+    this.saveViagens(norm, false);
     return norm;
   }
 
   /**
    * Salva a lista de viagens.
    */
-  static saveViagens(viagens: ViagemDeslocamento[]): void {
+  static saveViagens(viagens: ViagemDeslocamento[], syncCloud: boolean = true): void {
     localStorage.setItem(STORAGE_KEYS.VIAGENS, JSON.stringify(viagens));
+    if (syncCloud) {
+      nexusCloudSync.queueSaveKey(STORAGE_KEYS.VIAGENS, viagens);
+    }
   }
 
   /**
@@ -72,15 +76,18 @@ export class DeslocamentosService {
     }
 
     const norm = normalizeEntityList(INITIAL_DESPESAS_AVULSAS as any[]);
-    this.saveDespesasAvulsas(norm);
+    this.saveDespesasAvulsas(norm, false);
     return norm;
   }
 
   /**
    * Salva a lista de despesas avulsas.
    */
-  static saveDespesasAvulsas(despesas: DespesaAvulsa[]): void {
+  static saveDespesasAvulsas(despesas: DespesaAvulsa[], syncCloud: boolean = true): void {
     localStorage.setItem(STORAGE_KEYS.DESPESAS_AVULSAS, JSON.stringify(despesas));
+    if (syncCloud) {
+      nexusCloudSync.queueSaveKey(STORAGE_KEYS.DESPESAS_AVULSAS, despesas);
+    }
   }
 
   /**
@@ -114,15 +121,18 @@ export class DeslocamentosService {
       tipoCombustivel: 'gasolina',
       manutencoes: normalizeEntityList((INITIAL_VEICULO as any).manutencoes || [])
     };
-    this.saveVeiculo(defaultVeiculo);
+    this.saveVeiculo(defaultVeiculo, false);
     return defaultVeiculo;
   }
 
   /**
    * Salva informações do veículo.
    */
-  static saveVeiculo(veiculo: VeiculoInfo): void {
+  static saveVeiculo(veiculo: VeiculoInfo, syncCloud: boolean = true): void {
     localStorage.setItem(STORAGE_KEYS.VEICULO, JSON.stringify(veiculo));
+    if (syncCloud) {
+      nexusCloudSync.queueSaveKey(STORAGE_KEYS.VEICULO, veiculo);
+    }
   }
 
   /**
@@ -156,15 +166,18 @@ export class DeslocamentosService {
       exigeComprovanteAcimaDe: 20.00,
       reembolsaOutrasDespesas: true
     };
-    this.savePolitica(defaultPolitica);
+    this.savePolitica(defaultPolitica, false);
     return defaultPolitica;
   }
 
   /**
    * Salva parâmetros da política de reembolso.
    */
-  static savePolitica(politica: ReembolsoPolitica): void {
+  static savePolitica(politica: ReembolsoPolitica, syncCloud: boolean = true): void {
     localStorage.setItem(STORAGE_KEYS.POLITICA, JSON.stringify(politica));
+    if (syncCloud) {
+      nexusCloudSync.queueSaveKey(STORAGE_KEYS.POLITICA, politica);
+    }
   }
 
   /**
@@ -182,15 +195,18 @@ export class DeslocamentosService {
     }
 
     const norm = normalizeEntityList(INITIAL_ROTAS as any[]);
-    this.saveRotas(norm);
+    this.saveRotas(norm, false);
     return norm;
   }
 
   /**
    * Salva rotas cadastradas.
    */
-  static saveRotas(rotas: RotaCadastrada[]): void {
+  static saveRotas(rotas: RotaCadastrada[], syncCloud: boolean = true): void {
     localStorage.setItem(STORAGE_KEYS.ROTAS, JSON.stringify(rotas));
+    if (syncCloud) {
+      nexusCloudSync.queueSaveKey(STORAGE_KEYS.ROTAS, rotas);
+    }
   }
 
   /**

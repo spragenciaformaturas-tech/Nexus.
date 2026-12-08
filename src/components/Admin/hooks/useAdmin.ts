@@ -14,6 +14,7 @@ import { authService, PREDEFINED_USERS } from '../../../core/auth/authService';
 import { User, UserRole } from '../../../core/auth/types';
 import { eventBus } from '../../../core/events/EventBus';
 import { DOMAIN_EVENT_TYPES } from '../../../core/events/EventTypes';
+import { CLOUD_HYDRATED_EVENT } from '../../../core/supabase/nexusCloudSync';
 
 export type AdminTab = 
   | 'beta'
@@ -70,9 +71,15 @@ export function useAdmin() {
       }
     );
 
+    const handleHydrated = () => {
+      reloadSettings();
+    };
+    window.addEventListener(CLOUD_HYDRATED_EVENT, handleHydrated);
+
     return () => {
       unsubConfig();
       unsubAuth();
+      window.removeEventListener(CLOUD_HYDRATED_EVENT, handleHydrated);
     };
   }, [reloadSettings]);
 

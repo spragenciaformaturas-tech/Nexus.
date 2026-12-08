@@ -4,77 +4,31 @@ import { supabase, isSupabaseConfigured } from '../supabase/supabaseClient';
 const SESSION_STORAGE_KEY = 'nexus_user_session_v2';
 const USERS_STORAGE_KEY = 'nexus_users_list_v2';
 
-// Usuários pré-configurados demonstrativos para testes RBAC (Amanda ADMIN & Comercial Piloto)
-export const PREDEFINED_USERS: User[] = [
-  {
-    id: 'usr-admin-01',
-    name: 'Amanda Souza',
-    email: 'amanda.souza@nexus.com.br',
-    phone: '(11) 98765-4321',
-    jobTitle: 'Diretora de Operações & Admin (Acesso Total)',
-    role: 'ADMIN',
-    avatarUrl: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150',
-    status: 'active',
-    lastLogin: new Date().toISOString(),
-    createdAt: '2025-01-10T08:00:00.000Z',
-    updatedAt: new Date().toISOString()
-  },
-  {
-    id: 'usr-comercial-02',
-    name: 'Carlos Eduardo',
-    email: 'comercial1@agenciaformaturas.com.br',
-    phone: '(11) 97654-3210',
-    jobTitle: 'Consultor Comercial Piloto (Carteira Própria)',
-    role: 'CONSULTOR_COMERCIAL',
-    avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150',
-    status: 'active',
-    lastLogin: new Date(Date.now() - 3600000 * 4).toISOString(),
-    createdAt: '2025-02-15T09:30:00.000Z',
-    updatedAt: new Date().toISOString()
-  },
-  {
-    id: 'usr-operacional-03',
-    name: 'Mariana Lima',
-    email: 'mariana.lima@nexus.com.br',
-    phone: '(11) 96543-2109',
-    jobTitle: 'Coordenadora Logística & Eventos',
-    role: 'OPERACIONAL',
-    avatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
-    status: 'active',
-    lastLogin: new Date(Date.now() - 3600000 * 24).toISOString(),
-    createdAt: '2025-03-01T10:00:00.000Z',
-    updatedAt: new Date().toISOString()
-  },
-  {
-    id: 'usr-financeiro-04',
-    name: 'Roberto Mendes',
-    email: 'roberto.mendes@nexus.com.br',
-    phone: '(11) 95432-1098',
-    jobTitle: 'Gestor Financeiro & Arrecadação',
-    role: 'FINANCEIRO',
-    avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150',
-    status: 'active',
-    lastLogin: new Date(Date.now() - 3600000 * 12).toISOString(),
-    createdAt: '2025-03-10T14:20:00.000Z',
-    updatedAt: new Date().toISOString()
-  },
-  {
-    id: 'usr-diretor-05',
-    name: 'Helena Duarte',
-    email: 'helena.duarte@nexus.com.br',
-    phone: '(11) 94321-0987',
-    jobTitle: 'Diretora Executiva de BI',
-    role: 'DIRETOR',
-    avatarUrl: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=150',
-    status: 'active',
-    lastLogin: new Date(Date.now() - 3600000 * 2).toISOString(),
-    createdAt: '2025-01-05T11:00:00.000Z',
-    updatedAt: new Date().toISOString()
-  }
-];
+const LEGACY_DEMO_USER_IDS = new Set([
+  'usr-admin-01',
+  'usr-comercial-02',
+  'usr-operacional-03',
+  'usr-financeiro-04',
+  'usr-diretor-05',
+]);
 
-// Guest Admin Fallback Session
-export const GUEST_ADMIN_USER: User = PREDEFINED_USERS[0];
+// Nenhum usuário fictício pré-cadastrado: área de usuários inicia limpa para cadastros reais
+export const PREDEFINED_USERS: User[] = [];
+
+// Sessão inicial padrão da administração principal até que usuários individuais sejam autenticados
+export const GUEST_ADMIN_USER: User = {
+  id: 'usr-primary-admin',
+  name: 'Administrador NEXUS',
+  email: 'spr.agenciaformaturas@gmail.com',
+  phone: '',
+  jobTitle: 'Administração Principal',
+  role: 'ADMIN',
+  avatarUrl: '',
+  status: 'active',
+  lastLogin: new Date().toISOString(),
+  createdAt: new Date().toISOString(),
+  updatedAt: new Date().toISOString()
+};
 
 class AuthService {
   private memorySession: AuthSession | null = null;
@@ -83,11 +37,23 @@ class AuthService {
     this.initUsersStore();
   }
 
+  private sanitizeUsersList(list: User[]): User[] {
+    return list.filter((u) => !LEGACY_DEMO_USER_IDS.has(u.id));
+  }
+
   private initUsersStore(): void {
     try {
       const stored = localStorage.getItem(USERS_STORAGE_KEY);
       if (!stored) {
-        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(PREDEFINED_USERS));
+        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify([]));
+        return;
+      }
+      const parsed = JSON.parse(stored);
+      if (Array.isArray(parsed)) {
+        const cleaned = this.sanitizeUsersList(parsed);
+        if (cleaned.length !== parsed.length) {
+          localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(cleaned));
+        }
       }
     } catch {
       // Ignora erro de localStorage
@@ -98,12 +64,15 @@ class AuthService {
     try {
       const stored = localStorage.getItem(USERS_STORAGE_KEY);
       if (stored) {
-        return JSON.parse(stored);
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed)) {
+          return this.sanitizeUsersList(parsed);
+        }
       }
     } catch {
       // Fallback
     }
-    return PREDEFINED_USERS;
+    return [];
   }
 
   public getStoredSession(): AuthSession | null {
@@ -113,6 +82,10 @@ class AuthService {
       const raw = localStorage.getItem(SESSION_STORAGE_KEY);
       if (raw) {
         const session: AuthSession = JSON.parse(raw);
+        if (session?.user && LEGACY_DEMO_USER_IDS.has(session.user.id)) {
+          localStorage.removeItem(SESSION_STORAGE_KEY);
+          return this.createGuestAdminSession();
+        }
         // Validar expiração
         if (new Date(session.expiresAt) > new Date()) {
           this.memorySession = session;
@@ -123,7 +96,7 @@ class AuthService {
       console.warn('[authService] Erro ao carregar sessão armazenada:', err);
     }
 
-    // Fallback gracioso: Guest Admin Session de compatibilidade
+    // Fallback gracioso: sessão inicial da administração principal
     return this.createGuestAdminSession();
   }
 
@@ -133,7 +106,7 @@ class AuthService {
         ...GUEST_ADMIN_USER,
         lastLogin: new Date().toISOString()
       },
-      token: 'jwt-guest-admin-token-nexus-v2.3.6',
+      token: 'jwt-primary-admin-session',
       expiresAt: new Date(Date.now() + 86400000 * 30).toISOString() // 30 dias
     };
     this.saveSession(session);

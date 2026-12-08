@@ -9,6 +9,7 @@ import { TurmasWorkspaceService } from '../../TurmasWorkspace/services/turmasWor
 import { DeslocamentosService } from '../../GestaoDeslocamentos/services/deslocamentosService';
 import { timelineService } from '../../Timeline/services/timelineService';
 import { normalizeEntityList } from '../../../utils/entityUtils';
+import { getTodayStrSaoPaulo } from '../../../utils/dateUtils';
 
 export class Central360AggregatorService {
   /**
@@ -39,7 +40,7 @@ export class Central360AggregatorService {
     const allTarefas: Tarefa[] = providedTarefas || this.loadFromStorage('ops_v3_tarefas');
     const comissaoTarefas = allTarefas.filter(t => t.linkedComissaoId === targetId);
 
-    const TODAY = new Date('2026-07-07');
+    const TODAY = new Date(getTodayStrSaoPaulo());
     const totalTarefas = comissaoTarefas.length;
     const tarefasConcluidas = comissaoTarefas.filter(t => t.done).length;
     const tarefasAtrasadas = comissaoTarefas.filter(t => !t.done && new Date(t.dueDate) < TODAY).length;

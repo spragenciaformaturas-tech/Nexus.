@@ -2,6 +2,7 @@ import { Comissao, Faculdade } from '../types/types';
 import { normalizeEntityList, createBaseRecord, updateBaseRecord, generateUUID } from '../../../utils/entityUtils';
 import { eventBus } from '../../../core/events/EventBus';
 import { DOMAIN_EVENT_TYPES } from '../../../core/events/EventTypes';
+import { nexusCloudSync } from '../../../core/supabase/nexusCloudSync';
 
 export const STORAGE_KEYS = {
   COMISSOES: 'ops_v3_comissoes',
@@ -34,6 +35,7 @@ export class ComercialService {
     try {
       const normalized = normalizeEntityList(comissoes);
       localStorage.setItem(STORAGE_KEYS.COMISSOES, JSON.stringify(normalized));
+      nexusCloudSync.queueSaveKey(STORAGE_KEYS.COMISSOES, normalized);
     } catch (e) {
       console.error('Erro ao salvar comissões no localStorage:', e);
     }
@@ -189,8 +191,8 @@ export class ComercialService {
     const savedAnnual = localStorage.getItem(STORAGE_KEYS.ANNUAL_GOAL);
     const savedMonthly = localStorage.getItem(STORAGE_KEYS.MONTHLY_GOAL);
     return {
-      annualGoal: savedAnnual ? Number(savedAnnual) : 2500000,
-      monthlyGoal: savedMonthly ? Number(savedMonthly) : 200000
+      annualGoal: savedAnnual ? Number(savedAnnual) : 0,
+      monthlyGoal: savedMonthly ? Number(savedMonthly) : 0
     };
   }
 
@@ -200,6 +202,8 @@ export class ComercialService {
   static saveGoals(annualGoal: number, monthlyGoal: number): void {
     localStorage.setItem(STORAGE_KEYS.ANNUAL_GOAL, annualGoal.toString());
     localStorage.setItem(STORAGE_KEYS.MONTHLY_GOAL, monthlyGoal.toString());
+    nexusCloudSync.queueSaveKey(STORAGE_KEYS.ANNUAL_GOAL, annualGoal);
+    nexusCloudSync.queueSaveKey(STORAGE_KEYS.MONTHLY_GOAL, monthlyGoal);
 
     eventBus.publish({
       id: generateUUID(),

@@ -77,8 +77,8 @@ export const UsersManagementTab: React.FC<UsersManagementTabProps> = ({
       </div>
 
       {/* Users Table */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-xs text-[#A0A0A0]">
+      <div className="overflow-x-auto overflow-y-auto max-h-[520px] nexus-scrollbar">
+        <table className="w-full min-w-[760px] text-left text-xs text-[#A0A0A0]">
           <thead className="bg-[#0B0B0B] text-[#7A7A7A] uppercase font-mono text-[10px] border-b border-[#222222]">
             <tr>
               <th className="py-3 px-4">Usuário</th>
@@ -90,7 +90,13 @@ export const UsersManagementTab: React.FC<UsersManagementTabProps> = ({
             </tr>
           </thead>
           <tbody className="divide-y divide-[#222222]">
-            {users.map(u => {
+            {users.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="py-10 px-4 text-center text-xs text-[#7A7A7A] font-mono">
+                  Nenhum usuário cadastrado no momento. Clique em <strong className="text-[#C9A227]">Cadastrar Usuário</strong> para incluir os acessos reais da equipe.
+                </td>
+              </tr>
+            ) : users.map(u => {
               const roleInfo = getRoleBadgeInfo(u.role);
               const isBlocked = u.status === 'blocked';
 
@@ -205,7 +211,7 @@ export const UsersManagementTab: React.FC<UsersManagementTabProps> = ({
                   type="text"
                   value={formName}
                   onChange={e => setFormName(e.target.value)}
-                  placeholder="ex: Carlos Eduardo Silva"
+                  placeholder="Nome completo do colaborador"
                   className="w-full px-3.5 py-2 bg-[#0B0B0B] border border-[#222222] rounded-xl text-xs text-white focus:outline-none focus:border-[#C9A227]"
                 />
               </div>
@@ -216,7 +222,7 @@ export const UsersManagementTab: React.FC<UsersManagementTabProps> = ({
                   type="email"
                   value={formEmail}
                   onChange={e => setFormEmail(e.target.value)}
-                  placeholder="carlos@nexuseventos.com.br"
+                  placeholder="colaborador@empresa.com.br"
                   className="w-full px-3.5 py-2 bg-[#0B0B0B] border border-[#222222] rounded-xl text-xs text-white focus:outline-none focus:border-[#C9A227]"
                 />
               </div>

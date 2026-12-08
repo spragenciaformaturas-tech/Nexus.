@@ -12,6 +12,7 @@ import {
 } from '../utils/comercialCalcs';
 import { aplicarCancelamentoComissao } from '../utils/cancelamentoUtils';
 import { getTodayStrSaoPaulo } from '../../../utils/dateUtils';
+import { CLOUD_HYDRATED_EVENT } from '../../../core/supabase/nexusCloudSync';
 
 interface UseComercialProps {
   comissoesProp?: Comissao[];
@@ -41,6 +42,20 @@ export function useComercial({ comissoesProp, onUpdateComissao }: UseComercialPr
   // 2. GOALS MANAGEMENT
   const [goals, setGoalsState] = useState(() => ComercialService.getGoals());
   const { annualGoal, monthlyGoal } = goals;
+
+  useEffect(() => {
+    const handleHydrated = () => {
+      const hydratedGoals = ComercialService.getGoals();
+      setGoalsState(hydratedGoals);
+      setTempAnnual(hydratedGoals.annualGoal.toString());
+      setTempMonthly(hydratedGoals.monthlyGoal.toString());
+      if (!comissoesProp) {
+        setInternalComissoes(ComercialService.getComissoes());
+      }
+    };
+    window.addEventListener(CLOUD_HYDRATED_EVENT, handleHydrated);
+    return () => window.removeEventListener(CLOUD_HYDRATED_EVENT, handleHydrated);
+  }, [comissoesProp]);
 
   const [isEditingGoal, setIsEditingGoal] = useState<boolean>(false);
   const [tempAnnual, setTempAnnual] = useState<string>(annualGoal.toString());

@@ -17,6 +17,7 @@ import {
 import { eventBus } from './core/events/EventBus';
 import { DOMAIN_EVENT_TYPES } from './core/events/EventTypes';
 import { useAuth, canAccessModule } from './core/auth';
+import { nexusCloudSync, CLOUD_HYDRATED_EVENT } from './core/supabase/nexusCloudSync';
 
 import { 
   Comissao, Tarefa, Reuniao, Alerta, Phase, Documento, Checklist, CalendarioEvento, 
@@ -158,27 +159,30 @@ export default function App() {
   });
 
   const [faculdades, setFaculdades] = React.useState<Faculdade[]>(() => {
-    // Force loading the new Paraná base list once to satisfy user request perfectly
-    const forced = localStorage.getItem('ops_v4_faculdades_pr_v2');
-    if (!forced) {
-      localStorage.setItem('ops_v4_faculdades_pr_v2', 'true');
-      const norm = normalizeEntityList(INITIAL_FACULDADES);
-      localStorage.setItem('ops_v3_faculdades', JSON.stringify(norm));
-      return norm;
-    }
-
+    const LEGACY_DEMO_FAC_IDS = new Set([
+      'fac_geral', 'fac_integrado', 'fac_fag', 'fac_ifpr', 'fac_uem',
+      'fac_uems', 'fac_ufpr', 'fac_umfg', 'fac_unicampo', 'fac_unifatecie',
+      'fac_unimeo', 'fac_unioeste', 'fac_unipar', 'fac_univel'
+    ]);
     const saved = localStorage.getItem('ops_v3_faculdades');
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length > 0) {
+          const hasOnlyLegacyDefaults = parsed.every((f: Faculdade) => LEGACY_DEMO_FAC_IDS.has(f.id));
+          if (hasOnlyLegacyDefaults) {
+            localStorage.setItem('ops_v3_faculdades', JSON.stringify([]));
+            return [];
+          }
           return normalizeEntityList(parsed);
         }
       } catch (err) {
         console.error('Failed to parse saved faculdades:', err);
       }
     }
-    return normalizeEntityList(INITIAL_FACULDADES);
+    const norm = normalizeEntityList(INITIAL_FACULDADES);
+    localStorage.setItem('ops_v3_faculdades', JSON.stringify(norm));
+    return norm;
   });
 
   const [periodosJustificativos, setPeriodosJustificativos] = React.useState<PeriodoJustificativo[]>(() => {
@@ -211,40 +215,136 @@ export default function App() {
     return norm;
   });
 
+  const didMountSyncRef = React.useRef<boolean>(false);
+  const skipCloudSyncJsonRef = React.useRef<Map<string, string>>(new Map());
+
   React.useEffect(() => {
-    localStorage.setItem('ops_v3_pre_eventos', JSON.stringify(preEventos));
-  }, [preEventos]);
+    const applyHydrated = (hydrated: Record<string, unknown> | null | undefined) => {
+      if (!hydrated) return;
+
+      if (Array.isArray(hydrated.ops_v3_comissoes)) {
+        const norm = normalizeEntityList(hydrated.ops_v3_comissoes as Comissao[]);
+        skipCloudSyncJsonRef.current.set('ops_v3_comissoes', JSON.stringify(norm));
+        setComissoes(norm);
+      }
+      if (Array.isArray(hydrated.ops_v3_tarefas)) {
+        const norm = normalizeEntityList(hydrated.ops_v3_tarefas as Tarefa[]);
+        skipCloudSyncJsonRef.current.set('ops_v3_tarefas', JSON.stringify(norm));
+        setTarefas(norm);
+      }
+      if (Array.isArray(hydrated.ops_v3_reunioes)) {
+        const norm = normalizeEntityList(hydrated.ops_v3_reunioes as Reuniao[]);
+        skipCloudSyncJsonRef.current.set('ops_v3_reunioes', JSON.stringify(norm));
+        setReunioes(norm);
+      }
+      if (Array.isArray(hydrated.ops_v3_alertas)) {
+        const norm = normalizeEntityList(hydrated.ops_v3_alertas as Alerta[]);
+        skipCloudSyncJsonRef.current.set('ops_v3_alertas', JSON.stringify(norm));
+        setAlertas(norm);
+      }
+      if (Array.isArray(hydrated.ops_v3_eventos_academicos)) {
+        const norm = normalizeEntityList(hydrated.ops_v3_eventos_academicos as CalendarioEvento[]);
+        skipCloudSyncJsonRef.current.set('ops_v3_eventos_academicos', JSON.stringify(norm));
+        setEventosAcademicos(norm);
+      }
+      if (Array.isArray(hydrated.ops_v3_faculdades)) {
+        const norm = normalizeEntityList(hydrated.ops_v3_faculdades as Faculdade[]);
+        skipCloudSyncJsonRef.current.set('ops_v3_faculdades', JSON.stringify(norm));
+        setFaculdades(norm);
+      }
+      if (Array.isArray(hydrated.ops_v3_periodos_justificativos)) {
+        const norm = normalizeEntityList(hydrated.ops_v3_periodos_justificativos as PeriodoJustificativo[]);
+        skipCloudSyncJsonRef.current.set('ops_v3_periodos_justificativos', JSON.stringify(norm));
+        setPeriodosJustificativos(norm);
+      }
+      if (Array.isArray(hydrated.ops_v3_pre_eventos)) {
+        const norm = normalizeEntityList(hydrated.ops_v3_pre_eventos as PreEvento[]);
+        skipCloudSyncJsonRef.current.set('ops_v3_pre_eventos', JSON.stringify(norm));
+        setPreEventos(norm);
+      }
+    };
+
+    const handleHydratedEvent = (event: Event) => {
+      const customEvent = event as CustomEvent<Record<string, unknown>>;
+      applyHydrated(customEvent.detail);
+    };
+
+    window.addEventListener(CLOUD_HYDRATED_EVENT, handleHydratedEvent);
+    void nexusCloudSync.hydrateFromCloud();
+
+    let lastFocusRefresh = 0;
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'hidden') return;
+      const now = Date.now();
+      if (now - lastFocusRefresh < 15000) return;
+      const snap = nexusCloudSync.getSnapshot();
+      if (!snap.hasHydrated || snap.pendingKeys.length > 0 || snap.status === 'saving') return;
+      lastFocusRefresh = now;
+      void nexusCloudSync.hydrateFromCloud({ silentRefresh: true });
+    };
+
+    window.addEventListener('focus', handleVisibilityOrFocus);
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+
+    return () => {
+      window.removeEventListener(CLOUD_HYDRATED_EVENT, handleHydratedEvent);
+      window.removeEventListener('focus', handleVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+    };
+  }, []);
+
+  const persistOperationalKey = React.useCallback((key: string, data: unknown) => {
+    const json = JSON.stringify(data);
+    localStorage.setItem(key, json);
+    if (skipCloudSyncJsonRef.current.get(key) === json) {
+      skipCloudSyncJsonRef.current.delete(key);
+      return;
+    }
+    if (!didMountSyncRef.current) return;
+    nexusCloudSync.queueSaveKey(key, data);
+  }, []);
+
+  React.useEffect(() => {
+    persistOperationalKey('ops_v3_pre_eventos', preEventos);
+  }, [preEventos, persistOperationalKey]);
 
   // Gestão de Deslocamentos State and Persistence managed directly in module: useDeslocamentos()
 
   React.useEffect(() => {
-    localStorage.setItem('ops_v3_periodos_justificativos', JSON.stringify(periodosJustificativos));
-  }, [periodosJustificativos]);
+    persistOperationalKey('ops_v3_periodos_justificativos', periodosJustificativos);
+  }, [periodosJustificativos, persistOperationalKey]);
 
-  // Sync state with LocalStorage
+  // Sync state with LocalStorage + Cloud
   React.useEffect(() => {
-    localStorage.setItem('ops_v3_comissoes', JSON.stringify(comissoes));
-  }, [comissoes]);
-
-  React.useEffect(() => {
-    localStorage.setItem('ops_v3_tarefas', JSON.stringify(tarefas));
-  }, [tarefas]);
+    persistOperationalKey('ops_v3_comissoes', comissoes);
+  }, [comissoes, persistOperationalKey]);
 
   React.useEffect(() => {
-    localStorage.setItem('ops_v3_reunioes', JSON.stringify(reunioes));
-  }, [reunioes]);
+    persistOperationalKey('ops_v3_tarefas', tarefas);
+  }, [tarefas, persistOperationalKey]);
 
   React.useEffect(() => {
-    localStorage.setItem('ops_v3_alertas', JSON.stringify(alertas));
-  }, [alertas]);
+    persistOperationalKey('ops_v3_reunioes', reunioes);
+  }, [reunioes, persistOperationalKey]);
 
   React.useEffect(() => {
-    localStorage.setItem('ops_v3_eventos_academicos', JSON.stringify(eventosAcademicos));
-  }, [eventosAcademicos]);
+    persistOperationalKey('ops_v3_alertas', alertas);
+  }, [alertas, persistOperationalKey]);
 
   React.useEffect(() => {
-    localStorage.setItem('ops_v3_faculdades', JSON.stringify(faculdades));
-  }, [faculdades]);
+    persistOperationalKey('ops_v3_eventos_academicos', eventosAcademicos);
+  }, [eventosAcademicos, persistOperationalKey]);
+
+  React.useEffect(() => {
+    persistOperationalKey('ops_v3_faculdades', faculdades);
+  }, [faculdades, persistOperationalKey]);
+
+  React.useEffect(() => {
+    didMountSyncRef.current = true;
+    return () => {
+      didMountSyncRef.current = false;
+    };
+  }, []);
 
   // Reset function to clean slate
   const handleResetSystem = () => {
@@ -255,6 +355,7 @@ export default function App() {
       setAlertas([]);
       setEventosAcademicos([]);
       setPeriodosJustificativos([]);
+      setPreEventos([]);
       setFaculdades(INITIAL_FACULDADES);
       DeslocamentosService.resetAllData();
       localStorage.setItem('ops_v3_comissoes', JSON.stringify([]));
@@ -263,12 +364,14 @@ export default function App() {
       localStorage.setItem('ops_v3_alertas', JSON.stringify([]));
       localStorage.setItem('ops_v3_eventos_academicos', JSON.stringify([]));
       localStorage.setItem('ops_v3_periodos_justificativos', JSON.stringify([]));
+      localStorage.setItem('ops_v3_pre_eventos', JSON.stringify([]));
       localStorage.setItem('ops_v3_faculdades', JSON.stringify(INITIAL_FACULDADES));
       localStorage.setItem('ops_v3_viagens', JSON.stringify(INITIAL_VIAGENS));
       localStorage.setItem('ops_v3_veiculo', JSON.stringify(INITIAL_VEICULO));
       localStorage.setItem('ops_v3_politica', JSON.stringify(INITIAL_REEMBOLSO_POLITICA));
       localStorage.setItem('ops_v3_rotas', JSON.stringify(INITIAL_ROTAS));
       localStorage.setItem('ops_v3_initialized', 'true');
+      localStorage.removeItem('ops_v4_faculdades_pr_v2');
       
       // Also clear legacy keys
       localStorage.removeItem('ops_v2_comissoes');
@@ -473,6 +576,9 @@ export default function App() {
 
   // 4. Proactive Contact Registrar (Solves Contact Exceeded Alerts!)
   const handleRegisterContact = (comissaoId: string) => {
+    const todayStr = getTodayStrSaoPaulo();
+    const nextDateStr = addDaysToDate(todayStr, 7);
+
     setComissoes(prev => prev.map(c => {
       if (c.id === comissaoId) {
         let statusAlert = c.statusAlert;
@@ -486,8 +592,8 @@ export default function App() {
 
         return {
           ...c,
-          lastContactDate: '2026-07-07',
-          nextContactDate: '2026-07-14', // Reset frequency
+          lastContactDate: todayStr,
+          nextContactDate: nextDateStr, // Reset frequency
           statusAlert,
           alertReason
         };
@@ -501,7 +607,7 @@ export default function App() {
     // Create an automated history log task
     const logTask = createBaseRecord({
       text: `Histórico: Contato de relacionamento realizado com sucesso com a comissão do comitê.`,
-      dueDate: '2026-07-07',
+      dueDate: todayStr,
       done: true, // Marked as complete
       priority: 'low',
       category: 'relacionamento',
@@ -522,6 +628,8 @@ export default function App() {
     const formattedTime = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     const fullCompletedStr = `${formattedDate} às ${formattedTime}`;
 
+    const operatorName = user?.name || 'Operador';
+
     setComissoes(prev => prev.map(c => {
       if (c.id === comissaoId) {
         let itemText = '';
@@ -540,7 +648,7 @@ export default function App() {
                       ...item,
                       done: true,
                       completedAt: fullCompletedStr,
-                      completedBy: 'Amanda Souza'
+                      completedBy: operatorName
                     };
                   } else {
                     return {
@@ -563,8 +671,8 @@ export default function App() {
           id: `hist_chk_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
           date: dateStr,
           description: isMarkedDone
-            ? `Amanda Souza concluiu o marco operacional: "${itemText}" às ${formattedTime}.`
-            : `Amanda Souza reabriu o marco operacional: "${itemText}" às ${formattedTime}.`
+            ? `${operatorName} concluiu o marco operacional: "${itemText}" às ${formattedTime}.`
+            : `${operatorName} reabriu o marco operacional: "${itemText}" às ${formattedTime}.`
         };
 
         const existingHistory = c.commissionHistory || [];
@@ -727,11 +835,12 @@ export default function App() {
 
   // 8. Update Commission Phase
   const handleUpdatePhase = (id: string, newPhase: Phase, signatureDate?: string) => {
+    const todayStr = getTodayStrSaoPaulo();
     setComissoes(prev => prev.map(c => {
       if (c.id === id) {
         const updated = { ...c, phase: newPhase };
         if (newPhase === 'contrato') {
-          updated.signatureDate = signatureDate || '2026-07-07';
+          updated.signatureDate = signatureDate || todayStr;
         }
         return updated;
       }
@@ -746,7 +855,7 @@ export default function App() {
     let newAlerts: Alerta[] = [];
 
     if (newPhase === 'contrato') {
-      const sigDate = signatureDate || '2026-07-07';
+      const sigDate = signatureDate || todayStr;
       
       // Auto-generate Graduation Journey reminders based on signatureDate
       const reminders = [
@@ -828,7 +937,7 @@ export default function App() {
       newTasks.push({
         id: `auto_phase_arr_${id}_${Date.now()}`,
         text: `${comName}: Fase Arrecadação - Lançar lote de adesões e liberar link de pagamento coletivo`,
-        dueDate: '2026-07-07',
+        dueDate: todayStr,
         done: false,
         priority: 'high',
         category: 'financeiro',
@@ -839,7 +948,7 @@ export default function App() {
       newTasks.push({
         id: `auto_phase_prev_${id}_${Date.now()}`,
         text: `${comName}: Fase Pré-Evento - Realizar auditoria geral de contratos de fornecedores e buffet`,
-        dueDate: '2026-07-07',
+        dueDate: todayStr,
         done: false,
         priority: 'high',
         category: 'evento',

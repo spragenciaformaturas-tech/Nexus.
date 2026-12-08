@@ -158,7 +158,7 @@ export const ModalEditarDadosComerciais: React.FC<ModalEditarDadosComerciaisProp
               </label>
               <input
                 type="text"
-                placeholder="Ex: Carlos Mello"
+                placeholder="Nome do responsável comercial"
                 value={responsavelComercial}
                 onChange={(e) => setResponsavelComercial(e.target.value)}
                 className="w-full bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl px-3 py-2 text-white placeholder-[#555] focus:outline-none focus:border-[#C9A227]"

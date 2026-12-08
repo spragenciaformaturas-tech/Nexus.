@@ -3,22 +3,7 @@ import {
   ReembolsoPolitica, VeiculoInfo, RotaCadastrada, ViagemDeslocamento, DespesaAvulsa 
 } from './types';
 
-export const INITIAL_FACULDADES: Faculdade[] = [
-  { id: 'fac_geral', name: 'Geral', active: true },
-  { id: 'fac_integrado', name: 'Centro Universitário Integrado', active: true },
-  { id: 'fac_fag', name: 'FAG', active: true },
-  { id: 'fac_ifpr', name: 'IFPR', active: true },
-  { id: 'fac_uem', name: 'UEM', active: true },
-  { id: 'fac_uems', name: 'UEMS', active: true },
-  { id: 'fac_ufpr', name: 'UFPR', active: true },
-  { id: 'fac_umfg', name: 'UMFG', active: true },
-  { id: 'fac_unicampo', name: 'UNICAMPO', active: true },
-  { id: 'fac_unifatecie', name: 'UNIFATECIE', active: true },
-  { id: 'fac_unimeo', name: 'UNIMEO', active: true },
-  { id: 'fac_unioeste', name: 'UNIOESTE', active: true },
-  { id: 'fac_unipar', name: 'UNIPAR', active: true },
-  { id: 'fac_univel', name: 'UNIVEL', active: true }
-];
+export const INITIAL_FACULDADES: Faculdade[] = [];
 
 const getPastDate = (daysAgo: number) => {
   const d = new Date();

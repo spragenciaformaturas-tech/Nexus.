@@ -14,6 +14,7 @@ import DashboardIndicadoresComerciais from './DashboardIndicadoresComerciais';
 import DashboardAgendaResumida from './DashboardAgendaResumida';
 import DashboardPrioridadesAlertas from './DashboardPrioridadesAlertas';
 import { getTodayStrSaoPaulo } from '../utils/dateUtils';
+import { useAuth } from '../core/auth';
 
 interface AcoesIniciativaProps {
   comissoes: Comissao[];
@@ -52,6 +53,7 @@ export default function AcoesIniciativa({
   onSaveReuniao = () => {},
   onDeleteReuniao = () => {}
 }: AcoesIniciativaProps) {
+  const { user } = useAuth();
   // Current date in America/Sao_Paulo timezone
   const TODAY_STR = getTodayStrSaoPaulo();
   const [selectedCalendarDate, setSelectedCalendarDate] = React.useState<string>(TODAY_STR);
@@ -60,7 +62,7 @@ export default function AcoesIniciativa({
   const [selectedAndamentoComissao, setSelectedAndamentoComissao] = React.useState<Comissao | null>(null);
   const [showAndamentoModal, setShowAndamentoModal] = React.useState<boolean>(false);
   const [newAndamentoStatus, setNewAndamentoStatus] = React.useState<AndamentoStatus>('prospeccao');
-  const [andamentoResponsible, setAndamentoResponsible] = React.useState<string>('Amanda Souza');
+  const [andamentoResponsible, setAndamentoResponsible] = React.useState<string>(user?.name || '');
   const [andamentoPerdaMotivo, setAndamentoPerdaMotivo] = React.useState<string>('');
   const [andamentoError, setAndamentoError] = React.useState<string>('');
   const [andamentoSearchTerm, setAndamentoSearchTerm] = React.useState<string>('');
@@ -94,7 +96,7 @@ export default function AcoesIniciativa({
     setSelectedAndamentoComissao(comissao);
     const currentStatus = comissao.andamentoStatus || getComissaoAndamentoStatus(comissao);
     setNewAndamentoStatus(currentStatus);
-    setAndamentoResponsible(comissao.andamentoResponsible || 'Amanda Souza');
+    setAndamentoResponsible(comissao.andamentoResponsible || user?.name || '');
     setAndamentoPerdaMotivo(comissao.andamentoPerdaMotivo || '');
     setAndamentoError('');
     setShowAndamentoModal(true);
@@ -288,7 +290,7 @@ export default function AcoesIniciativa({
       }
     });
 
-    const getDaysRemaining = (deadlineDateStr: string, todayStr: string = '2026-07-07') => {
+    const getDaysRemaining = (deadlineDateStr: string, todayStr: string = TODAY_STR) => {
       const d1 = new Date(todayStr + 'T12:00:00');
       const d2 = new Date(deadlineDateStr + 'T12:00:00');
       const diffTime = d2.getTime() - d1.getTime();
@@ -297,7 +299,7 @@ export default function AcoesIniciativa({
 
     preEventos.forEach(pe => {
       const comName = comissoes.find(c => c.id === pe.comissaoId)?.name || pe.comissaoId || 'Turma não identificada';
-      const days = getDaysRemaining(pe.deadlineDate, '2026-07-07');
+      const days = getDaysRemaining(pe.deadlineDate, TODAY_STR);
       const isPending = pe.status !== 'confirmado' && pe.status !== 'concluido';
       
       if (days === 7 && isPending) {
@@ -984,7 +986,7 @@ export default function AcoesIniciativa({
                 <label className="block text-xs font-bold text-[#B8B8B8] uppercase tracking-wide">Responsável pela Alteração *</label>
                 <input
                   type="text"
-                  placeholder="Nome do responsável (Ex: Amanda Souza)"
+                  placeholder="Nome do responsável pela alteração"
                   value={andamentoResponsible}
                   onChange={(e) => setAndamentoResponsible(e.target.value)}
                   className="w-full text-xs bg-[#0B0B0B] border border-[#2A2A2A] rounded-xl px-3.5 py-2.5 text-white placeholder-[#7A7A7A] focus:outline-none focus:border-[#C9A227] transition-colors"

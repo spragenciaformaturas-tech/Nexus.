@@ -299,10 +299,10 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                 Digite pelo menos 2 caracteres para pesquisar instantaneamente em toda a plataforma.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-2 mt-4 text-[10px] font-mono text-[#A0A0A0]">
-                <span className="px-2 py-0.5 bg-[#181818] border border-[#262626] rounded">Ex: UEM</span>
-                <span className="px-2 py-0.5 bg-[#181818] border border-[#262626] rounded">Ex: Curitiba</span>
-                <span className="px-2 py-0.5 bg-[#181818] border border-[#262626] rounded">Ex: Medicina</span>
-                <span className="px-2 py-0.5 bg-[#181818] border border-[#262626] rounded">Ex: Amanda</span>
+                <span className="px-2 py-0.5 bg-[#181818] border border-[#262626] rounded">Turmas</span>
+                <span className="px-2 py-0.5 bg-[#181818] border border-[#262626] rounded">Faculdades</span>
+                <span className="px-2 py-0.5 bg-[#181818] border border-[#262626] rounded">Tarefas</span>
+                <span className="px-2 py-0.5 bg-[#181818] border border-[#262626] rounded">Compromissos</span>
               </div>
             </div>
           ) : results.length === 0 ? (

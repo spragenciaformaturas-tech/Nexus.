@@ -153,7 +153,7 @@ export default function CadastroFaculdades({
             <p className="text-[11px] text-[#555]">Clique em "Nova Faculdade" para iniciar o registro real de sua operação.</p>
           </div>
         ) : (
-          <div className="divide-y divide-[#2A2A2A]">
+          <div className="divide-y divide-[#2A2A2A] max-h-[560px] overflow-y-auto nexus-scrollbar">
             {sortedFaculdades.map((f) => {
               const isEditing = editingId === f.id;
               return (

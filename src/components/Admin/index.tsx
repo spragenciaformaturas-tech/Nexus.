@@ -107,14 +107,14 @@ export default function AdminModule() {
       )}
 
       {/* Navigation Tabs Bar */}
-      <div className="flex items-center space-x-1 overflow-x-auto pb-2 scrollbar-none border-b border-[#222222]">
+      <div className="flex items-center space-x-2 overflow-x-scroll nexus-scrollbar-x pb-3 border-b border-[#222222]">
         {tabs.map(tab => {
           const isActive = activeTab === tab.id;
           return (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap ${
+              className={`flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                 isActive
                   ? 'bg-[#C9A227] text-[#0B0B0B] shadow-md shadow-[#C9A227]/20'
                   : 'text-[#A0A0A0] hover:text-white bg-[#171717] hover:bg-[#222222] border border-[#222222]'

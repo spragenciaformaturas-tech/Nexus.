@@ -653,8 +653,8 @@ export const RelatorioComercial: React.FC<RelatorioComercialProps> = ({
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+          <div className="overflow-x-auto overflow-y-auto max-h-[580px] nexus-scrollbar">
+            <table className="w-full min-w-[1050px] text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-[#2A2A2A] bg-[#0F0F0F] text-[#8A8A8A] font-mono uppercase text-[10px] tracking-wider">
                   <th className="py-3 px-4 font-bold">Turma</th>

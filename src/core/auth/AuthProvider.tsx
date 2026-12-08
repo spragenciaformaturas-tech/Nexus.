@@ -53,6 +53,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       const newSession = await authService.login(credentials);
       if (newSession) {
         setSession(newSession);
+        setAvailableUsers(authService.getUsers());
         emitAuthEvent('LOGIN', newSession);
         return true;
       }
@@ -67,9 +68,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const handleLogout = () => {
     authService.clearSession();
-    // Restaura para a sessão Guest Admin de compatibilidade para não quebrar a UI
+    // Restaura sessão inicial de administração principal
     const guestSession = authService.createGuestAdminSession();
     setSession(guestSession);
+    setAvailableUsers(authService.getUsers());
     emitAuthEvent('LOGOUT', guestSession);
   };
 

@@ -3,6 +3,7 @@ import { DEFAULT_SYSTEM_SETTINGS } from '../utils/adminDefaults';
 import { validateBackupPackage } from '../utils/adminValidators';
 import { eventBus } from '../../../core/events/EventBus';
 import { DOMAIN_EVENT_TYPES } from '../../../core/events/EventTypes';
+import { nexusCloudSync } from '../../../core/supabase/nexusCloudSync';
 
 const SYSTEM_SETTINGS_STORAGE_KEY = 'nexus_system_settings_v2';
 const AUDIT_LOGS_STORAGE_KEY = 'nexus_audit_logs_v2';
@@ -17,10 +18,16 @@ export class AdminService {
       const saved = localStorage.getItem(SYSTEM_SETTINGS_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
+        const isLegacyDemoCompany =
+          parsed?.company?.cnpj === '12.345.678/0001-90' &&
+          parsed?.company?.emailContato === 'diretoria@nexuseventos.com.br';
+        const company = isLegacyDemoCompany
+          ? DEFAULT_SYSTEM_SETTINGS.company
+          : { ...DEFAULT_SYSTEM_SETTINGS.company, ...(parsed.company || {}) };
         return {
           ...DEFAULT_SYSTEM_SETTINGS,
           ...parsed,
-          company: { ...DEFAULT_SYSTEM_SETTINGS.company, ...(parsed.company || {}) },
+          company,
           commercial: { ...DEFAULT_SYSTEM_SETTINGS.commercial, ...(parsed.commercial || {}) },
           financial: { ...DEFAULT_SYSTEM_SETTINGS.financial, ...(parsed.financial || {}) },
           operational: { ...DEFAULT_SYSTEM_SETTINGS.operational, ...(parsed.operational || {}) },
@@ -48,6 +55,7 @@ export class AdminService {
       };
 
       localStorage.setItem(SYSTEM_SETTINGS_STORAGE_KEY, JSON.stringify(updated));
+      nexusCloudSync.queueSaveKey(SYSTEM_SETTINGS_STORAGE_KEY, updated);
 
       // Publica evento de atualização no EventBus
       eventBus.publish({
@@ -182,6 +190,7 @@ export class AdminService {
     };
 
     localStorage.setItem(SYSTEM_SETTINGS_STORAGE_KEY, JSON.stringify(defaultSettings));
+    nexusCloudSync.queueSaveKey(SYSTEM_SETTINGS_STORAGE_KEY, defaultSettings);
 
     eventBus.publish({
       id: `config-event-reset-${Date.now()}`,
@@ -328,29 +337,24 @@ export class AdminService {
     if (typeof window === 'undefined') return [];
     try {
       const saved = localStorage.getItem(AUDIT_LOGS_STORAGE_KEY);
-      if (saved) return JSON.parse(saved);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          const cleaned = parsed.filter(
+            (l: AuditLogEntry) => !(l.id === 'audit-1' && l.usuario === 'Amanda Souza (ADMIN)')
+          );
+          if (cleaned.length !== parsed.length) {
+            localStorage.setItem(AUDIT_LOGS_STORAGE_KEY, JSON.stringify(cleaned));
+          }
+          return cleaned;
+        }
+      }
     } catch (err) {
       console.error('[AdminService] Erro ao ler logs de auditoria:', err);
     }
 
-    // Inicialização com alguns logs iniciais de auditoria
-    const initialLogs: AuditLogEntry[] = [
-      {
-        id: 'audit-1',
-        usuario: 'Amanda Souza (ADMIN)',
-        data: '2026-08-03T10:15:00.000Z',
-        acao: 'SISTEMA_INICIALIZADO',
-        modulo: 'Administração',
-        detalhes: 'Módulo de Administração v2.1 ativado.',
-        createdAt: '2026-08-03T10:15:00.000Z',
-        updatedAt: '2026-08-03T10:15:00.000Z',
-        createdBy: 'Sistema',
-        updatedBy: 'Sistema'
-      }
-    ];
-
-    localStorage.setItem(AUDIT_LOGS_STORAGE_KEY, JSON.stringify(initialLogs));
-    return initialLogs;
+    localStorage.setItem(AUDIT_LOGS_STORAGE_KEY, JSON.stringify([]));
+    return [];
   }
 
   /**
@@ -383,6 +387,7 @@ export class AdminService {
 
       const updated = [newEntry, ...logs].slice(0, 500); // Mantém os últimos 500 registros
       localStorage.setItem(AUDIT_LOGS_STORAGE_KEY, JSON.stringify(updated));
+      nexusCloudSync.queueSaveKey(AUDIT_LOGS_STORAGE_KEY, updated);
     } catch (err) {
       console.error('[AdminService] Erro ao registrar log de auditoria:', err);
     }

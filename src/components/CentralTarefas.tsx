@@ -384,9 +384,10 @@ export default function CentralTarefas({
                 <p className="text-sm font-sans text-[#7A7A7A]">Nenhuma tarefa operacional encontrada.</p>
               </div>
             ) : (
-              sortedAndFilteredTasks.map(t => {
+              <div className="space-y-3 max-h-[620px] overflow-y-auto nexus-scrollbar pr-1">
+                {sortedAndFilteredTasks.map(t => {
                 const comissao = comissoes.find(c => c.id === t.linkedComissaoId);
-                const isOverdue = !t.done && new Date(t.dueDate) < new Date('2026-07-07');
+                const isOverdue = !t.done && new Date(t.dueDate) < new Date(getTodayStrSaoPaulo());
                 
                 return (
                   <div 
@@ -467,7 +468,8 @@ export default function CentralTarefas({
                     </div>
                   </div>
                 );
-              })
+              })}
+              </div>
             )}
           </div>
 

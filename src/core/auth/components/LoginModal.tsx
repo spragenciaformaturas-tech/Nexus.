@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../useAuth';
 import { UserRole } from '../types';
 import { getRoleBadgeInfo } from '../permissions';
-import { isSupabaseConfigured } from '../../supabase/supabaseClient';
+import { useCloudSync } from '../../supabase/useCloudSync';
 import { Shield, User as UserIcon, X, Check, LogOut, Key, Sparkles, Building2, CloudCheck, Database } from 'lucide-react';
 
 export const LoginModal: React.FC = () => {
@@ -48,7 +48,8 @@ export const LoginModal: React.FC = () => {
   };
 
   const currentRoleInfo = user ? getRoleBadgeInfo(user.role) : null;
-  const isCloudActive = isSupabaseConfigured();
+  const cloudSync = useCloudSync();
+  const isCloudVerified = cloudSync.status === 'saved';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-in fade-in duration-200">
@@ -63,8 +64,12 @@ export const LoginModal: React.FC = () => {
             <div>
               <h3 className="text-base font-bold text-white tracking-wide flex items-center gap-2">
                 NEXUS v2.3.6 <span className="text-xs font-mono font-normal text-[#C9A227] bg-[#C9A227]/10 px-2 py-0.5 rounded border border-[#C9A227]/20 flex items-center gap-1">
-                  {isCloudActive ? <CloudCheck className="w-3 h-3 text-emerald-400" /> : <Database className="w-3 h-3 text-[#C9A227]" />}
-                  {isCloudActive ? 'Supabase Cloud Real' : 'Cloud Beta Híbrido'}
+                  {isCloudVerified ? <CloudCheck className="w-3 h-3 text-emerald-400" /> : <Database className="w-3 h-3 text-[#C9A227]" />}
+                  {cloudSync.status === 'error'
+                    ? 'Erro na Nuvem'
+                    : isCloudVerified
+                    ? 'Supabase Conectado'
+                    : 'Modo Local'}
                 </span>
               </h3>
               <p className="text-xs text-[#8A8A8A]">Autenticação Multiusuário Piloto, Permissões RLS e Sessões RBAC</p>
@@ -166,7 +171,15 @@ export const LoginModal: React.FC = () => {
               </p>
 
               <div className="grid grid-cols-1 gap-2.5">
-                {availableUsers.map((u) => {
+                {availableUsers.length === 0 ? (
+                  <div className="p-6 rounded-xl border border-dashed border-[#2A2A2A] bg-[#161616] text-center space-y-1.5">
+                    <p className="text-xs font-semibold text-white">Nenhum usuário cadastrado ainda</p>
+                    <p className="text-[11px] text-[#8A8A8A]">
+                      Cadastre os colaboradores reais em Configurações → Administração da Plataforma → Usuários.
+                    </p>
+                  </div>
+                ) : (
+                  availableUsers.map((u) => {
                   const roleBadge = getRoleBadgeInfo(u.role);
                   const isCurrent = user?.id === u.id;
 
@@ -214,7 +227,7 @@ export const LoginModal: React.FC = () => {
                       </div>
                     </div>
                   );
-                })}
+                }))}
               </div>
             </div>
           )}
@@ -305,10 +318,24 @@ export const LoginModal: React.FC = () => {
         {/* Rodapé do Modal */}
         <div className="p-4 border-t border-[#262626] bg-[#141414] text-[10px] font-mono text-[#8A8A8A] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <span className={`w-2 h-2 rounded-full ${isCloudActive ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} />
-            <span>{isCloudActive ? 'Conectado ao Supabase Cloud (PostgreSQL)' : 'Sessão Híbrida Persistida (localStorage)'}</span>
+            <span
+              className={`w-2 h-2 rounded-full ${
+                cloudSync.status === 'error'
+                  ? 'bg-rose-400'
+                  : isCloudVerified
+                  ? 'bg-emerald-400 animate-pulse'
+                  : 'bg-amber-400'
+              }`}
+            />
+            <span>
+              {cloudSync.status === 'error'
+                ? `Falha na nuvem: ${cloudSync.lastError || 'Verifique a conexão'}`
+                : isCloudVerified
+                ? 'Sincronizado com Supabase (public.nexus_kv)'
+                : 'Sessão Local Persistida (localStorage)'}
+            </span>
           </div>
-          <span>NEXUS Cloud Beta v2.3.6 (Vercel + Supabase Auth)</span>
+          <span>NEXUS Cloud (Netlify + Supabase)</span>
         </div>
 
       </div>

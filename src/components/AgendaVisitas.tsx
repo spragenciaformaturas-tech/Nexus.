@@ -380,7 +380,7 @@ export default function AgendaVisitas({
           </div>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-4 max-h-[620px] overflow-y-auto nexus-scrollbar pr-1">
           {filteredReunioes.length === 0 ? (
             <div className="bg-[#171717] border border-[#2A2A2A] rounded-2xl p-8 text-center">
               <Calendar className="w-8 h-8 text-[#7A7A7A] mx-auto mb-3" />

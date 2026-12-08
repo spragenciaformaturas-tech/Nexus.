@@ -39,7 +39,7 @@ export const TimelineContainer: React.FC<TimelineContainerProps> = ({
     if (!quickTitle.trim()) return;
 
     addTimelineEvent({
-      comissaoId: comissaoId || 'com_med_uem_2028',
+      comissaoId: comissaoId || 'global',
       titulo: quickTitle,
       descricao: quickDesc,
       origem: 'timeline_ui',

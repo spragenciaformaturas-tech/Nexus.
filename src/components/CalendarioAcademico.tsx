@@ -7,6 +7,7 @@ import {
   CalendarioEvento, EventoAcademicoTipo, EventoAcademicoImpacto, 
   Comissao, Faculdade, PreEventoStatus, PreEventoChecklist 
 } from '../types';
+import { getTodayStrSaoPaulo } from '../utils/dateUtils';
 
 interface CalendarioAcademicoProps {
   eventos: CalendarioEvento[];
@@ -25,7 +26,7 @@ export default function CalendarioAcademico({
   onUpdateEvento,
   onDeleteEvento
 }: CalendarioAcademicoProps) {
-  const TODAY_STR = '2026-07-07';
+  const TODAY_STR = getTodayStrSaoPaulo();
   const TODAY = new Date(TODAY_STR);
 
   // Form states

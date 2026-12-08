@@ -9,41 +9,41 @@ import {
 
 export const DEFAULT_COMPANY_SETTINGS: CompanySettings = {
   id: 'company-default-1',
-  razaoSocial: 'NEXUS Formaturas e Eventos Ltda.',
-  nomeFantasia: 'NEXUS Eventos',
-  cnpj: '12.345.678/0001-90',
-  inscricaoEstadual: '123.456.789.110',
-  emailContato: 'diretoria@nexuseventos.com.br',
-  telefoneContato: '(41) 3344-5566',
-  websiteUrl: 'https://nexuseventos.com.br',
-  logoUrl: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=150',
+  razaoSocial: '',
+  nomeFantasia: 'NEXUS',
+  cnpj: '',
+  inscricaoEstadual: '',
+  emailContato: '',
+  telefoneContato: '',
+  websiteUrl: '',
+  logoUrl: '',
   endereco: {
-    logradouro: 'Avenida Sete de Setembro',
-    numero: '4200',
-    complemento: 'Conj. 1201',
-    bairro: 'Batel',
-    cidade: 'Curitiba',
-    estado: 'PR',
-    cep: '80250-210'
+    logradouro: '',
+    numero: '',
+    complemento: '',
+    bairro: '',
+    cidade: '',
+    estado: '',
+    cep: ''
   },
   createdAt: '2026-01-01T00:00:00.000Z',
-  updatedAt: '2026-08-03T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
   createdBy: 'Sistema',
   updatedBy: 'Sistema'
 };
 
 export const DEFAULT_COMMERCIAL_SETTINGS: CommercialSettings = {
   id: 'commercial-default-1',
-  metaAnualVendas: 12000000,
-  metaMensalVendasDefault: 1000000,
+  metaAnualVendas: 0,
+  metaMensalVendasDefault: 0,
   diasAlertaAmarelo: 15,
   diasAlertaVermelho: 30,
   comissaoPadraoPercent: 10,
   comissaoMinimaPercent: 5,
   comissaoMaximaPercent: 20,
-  regrasBonusPadrao: 'Bônus de +2% para fechamentos antecipados acima de R$ 500.000 com arrecadação adiantada.',
+  regrasBonusPadrao: '',
   createdAt: '2026-01-01T00:00:00.000Z',
-  updatedAt: '2026-08-03T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
   createdBy: 'Sistema',
   updatedBy: 'Sistema'
 };

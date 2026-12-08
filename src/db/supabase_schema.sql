@@ -61,31 +61,4 @@ CREATE POLICY "Leitura de Audit Logs por ADMIN e DIRETOR" ON public.audit_logs
 CREATE POLICY "Criacao de Audit Log por Usuario" ON public.audit_logs
   FOR INSERT WITH CHECK (true);
 
--- 7. SEED DOS USUÁRIOS PILOTO BETA INICIAIS
-INSERT INTO public.users (id, name, email, phone, job_title, role, avatar_url, status)
-VALUES 
-  (
-    'a1b2c3d4-0000-4000-a000-000000000001',
-    'Amanda Souza',
-    'amanda.souza@nexus.com.br',
-    '(11) 98765-4321',
-    'Diretora de Operações & Admin',
-    'ADMIN',
-    'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150',
-    'active'
-  ),
-  (
-    'a1b2c3d4-0000-4000-a000-000000000002',
-    'Carlos Eduardo',
-    'comercial1@agenciaformaturas.com.br',
-    '(11) 97654-3210',
-    'Consultor Comercial Piloto',
-    'CONSULTOR_COMERCIAL',
-    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150',
-    'active'
-  )
-ON CONFLICT (email) DO UPDATE 
-SET 
-  role = EXCLUDED.role,
-  job_title = EXCLUDED.job_title,
-  updated_at = NOW();
+-- 7. Área de usuários pronta para cadastros reais (sem usuários de demonstração)

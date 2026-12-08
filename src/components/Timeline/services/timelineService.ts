@@ -3,91 +3,15 @@ import { DomainEvent } from '../../../core/events/DomainEvent';
 import { eventBus } from '../../../core/events/EventBus';
 import { createBaseRecord, generateUUID } from '../../../utils/entityUtils';
 import { mapDomainEventToTimeline } from '../utils/timelineFormatters';
+import { nexusCloudSync, CLOUD_HYDRATED_EVENT } from '../../../core/supabase/nexusCloudSync';
 
 const STORAGE_KEY = 'ops_v3_timeline_events';
 
 /**
  * Eventos mock iniciais para semear a Timeline de turmas de demonstração
  */
-const INITIAL_MOCK_EVENTS: Partial<TimelineEvent>[] = [
-  {
-    comissaoId: 'com_med_uem_2028',
-    tipoEvento: 'COMISSAO_CREATED',
-    titulo: 'Turma Prospectada',
-    descricao: 'Primeiro registro da turma Medicina UEM 2028 realizado por consultor comercial.',
-    origem: 'comercial',
-    usuario: 'Carlos Silva',
-    dataHora: '2026-03-10T10:00:00.000Z',
-    categoria: 'cadastro',
-    criticidade: 'baixa',
-    icone: 'FolderPlus',
-    payload: { course: 'Medicina', university: 'UEM', year: 2028 }
-  },
-  {
-    comissaoId: 'com_med_uem_2028',
-    tipoEvento: 'CONTACT_REGISTERED',
-    titulo: 'Reunião de Apresentação',
-    descricao: 'Apresentação comercial do portfólio realizada com o Presidente da Comissão.',
-    origem: 'comercial',
-    usuario: 'Carlos Silva',
-    dataHora: '2026-04-15T14:30:00.000Z',
-    categoria: 'atendimento',
-    criticidade: 'media',
-    icone: 'PhoneCall',
-    payload: { contactName: 'Dr. Lucas (Pres.)', channel: 'Presencial' }
-  },
-  {
-    comissaoId: 'com_med_uem_2028',
-    tipoEvento: 'COMISSAO_PHASE_CHANGED',
-    titulo: 'Avanço para Negociação',
-    descricao: 'Proposta aceita para elaboração de minuta de contrato customizada.',
-    origem: 'turmas_workspace',
-    usuario: 'Carlos Silva',
-    dataHora: '2026-05-02T11:15:00.000Z',
-    categoria: 'jornada',
-    criticidade: 'alta',
-    icone: 'GitCommit',
-    payload: { oldPhase: 'prospeccao', newPhase: 'negociacao' }
-  },
-  {
-    comissaoId: 'com_med_uem_2028',
-    tipoEvento: 'DESLOCAMENTO_CREATED',
-    titulo: 'Visita Técnica Realizada',
-    descricao: 'Viagem técnica do consultor a Maringá/PR para reunião presencial.',
-    origem: 'deslocamentos',
-    usuario: 'Mariana Costa',
-    dataHora: '2026-06-18T09:00:00.000Z',
-    categoria: 'logistica',
-    criticidade: 'media',
-    icone: 'Truck',
-    payload: { originCity: 'Curitiba', destinationCity: 'Maringá', km: 420 }
-  },
-  {
-    comissaoId: 'com_med_uem_2028',
-    tipoEvento: 'DOCUMENT_UPDATED',
-    titulo: 'Minuta de Contrato Assinada',
-    descricao: 'Assinatura digital efetuada por todos os membros da comissão!',
-    origem: 'turmas_workspace',
-    usuario: 'Jurídico NEXUS',
-    dataHora: '2026-07-20T16:45:00.000Z',
-    categoria: 'juridico',
-    criticidade: 'critica',
-    icone: 'FileText',
-    payload: { documentType: 'Contrato Oficial', status: 'signed' }
-  },
-  {
-    comissaoId: 'com_dir_puc_2027',
-    tipoEvento: 'COMISSAO_CREATED',
-    titulo: 'Turma Cadastrada',
-    descricao: 'Cadastro inicial de Direito PUCPR 2027 no sistema.',
-    origem: 'comercial',
-    usuario: 'Ana Paula',
-    dataHora: '2026-02-01T15:00:00.000Z',
-    categoria: 'cadastro',
-    criticidade: 'baixa',
-    icone: 'FolderPlus'
-  }
-];
+const INITIAL_MOCK_EVENTS: Partial<TimelineEvent>[] = [];
+const LEGACY_DEMO_TIMELINE_COMISSOES = new Set(['com_med_uem_2028', 'com_dir_puc_2027']);
 
 /**
  * Servico de gerenciamento e persistencia da Timeline
@@ -100,7 +24,14 @@ export class TimelineService {
   private constructor() {
     this.seedInitialEventsIfNeeded();
     this.startEventBusListener();
+    if (typeof window !== 'undefined') {
+      window.addEventListener(CLOUD_HYDRATED_EVENT, this.handleCloudHydrated);
+    }
   }
+
+  private handleCloudHydrated = (): void => {
+    this.notifyListeners();
+  };
 
   public static getInstance(): TimelineService {
     if (!TimelineService.instance) {
@@ -117,23 +48,17 @@ export class TimelineService {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (!stored) {
-        const seeded: TimelineEvent[] = INITIAL_MOCK_EVENTS.map(evt => 
-          createBaseRecord<TimelineEvent>({
-            id: generateUUID(),
-            comissaoId: evt.comissaoId || 'com_med_uem_2028',
-            tipoEvento: evt.tipoEvento || 'COMISSAO_UPDATED',
-            titulo: evt.titulo || 'Evento Registrado',
-            descricao: evt.descricao || '',
-            origem: evt.origem || 'sistema',
-            usuario: evt.usuario || 'Sistema NEXUS',
-            dataHora: evt.dataHora || new Date().toISOString(),
-            categoria: evt.categoria || 'cadastro',
-            criticidade: evt.criticidade || 'baixa',
-            icone: evt.icone || 'Activity',
-            payload: evt.payload || {}
-          })
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
+        return;
+      }
+      const parsed = JSON.parse(stored);
+      if (Array.isArray(parsed)) {
+        const cleaned = parsed.filter(
+          (evt: TimelineEvent) => !LEGACY_DEMO_TIMELINE_COMISSOES.has(evt.comissaoId)
         );
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
+        if (cleaned.length !== parsed.length) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned));
+        }
       }
     } catch (e) {
       console.warn('[TimelineService] Erro ao inicializar armazenamento local:', e);
@@ -217,6 +142,7 @@ export class TimelineService {
 
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+      nexusCloudSync.queueSaveKey(STORAGE_KEY, all);
       this.notifyListeners();
     } catch (e) {
       console.error('[TimelineService] Erro ao salvar evento na Timeline:', e);
@@ -256,6 +182,9 @@ export class TimelineService {
     if (this.eventBusUnsubscribe) {
       this.eventBusUnsubscribe();
       this.eventBusUnsubscribe = undefined;
+    }
+    if (typeof window !== 'undefined') {
+      window.removeEventListener(CLOUD_HYDRATED_EVENT, this.handleCloudHydrated);
     }
     this.listeners = [];
   }

@@ -34,7 +34,7 @@ export default function Configuracoes({
     <div className="space-y-6" id="configuracoes-module">
       
       {/* SECTION TABS HEADER */}
-      <div className="flex border-b border-[#2A2A2A] pb-0.5 space-x-6 overflow-x-auto scrollbar-none">
+      <div className="flex border-b border-[#2A2A2A] pb-1 space-x-6 overflow-x-auto nexus-scrollbar-x">
         {[
           { id: 'admin', label: 'Administração da Plataforma', icon: ShieldCheck },
           { id: 'faculdades', label: 'Cadastro de Instituições', icon: School },
@@ -46,7 +46,7 @@ export default function Configuracoes({
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id as ConfigTab)}
-              className={`flex items-center space-x-2 pb-3.5 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer relative whitespace-nowrap ${
+              className={`flex items-center space-x-2 pb-3 text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer relative whitespace-nowrap shrink-0 ${
                 isActive ? 'text-[#C9A227]' : 'text-[#7A7A7A] hover:text-white'
               }`}
             >

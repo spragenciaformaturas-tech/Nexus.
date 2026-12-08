@@ -1,5 +1,6 @@
 import { Comissao, Tarefa, Alerta } from '../../../types';
 import { HealthScoreResult, HealthStatusLevel } from '../types/central360Types';
+import { getTodayStrSaoPaulo } from '../../../utils/dateUtils';
 
 /**
  * Calculador de Índice de Saúde 360° (Health Score)
@@ -13,7 +14,7 @@ export function calculateHealthScore(
   let score = 100;
   const reasons: string[] = [];
 
-  const TODAY = new Date('2026-07-07');
+  const TODAY = new Date(getTodayStrSaoPaulo());
   const lastContact = comissao.lastContactDate ? new Date(comissao.lastContactDate) : TODAY;
   const diffTime = Math.abs(TODAY.getTime() - lastContact.getTime());
   const diasSemContato = Math.ceil(diffTime / (1000 * 60 * 60 * 24));

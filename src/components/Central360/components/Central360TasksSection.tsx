@@ -1,6 +1,7 @@
 import React from 'react';
 import { CheckSquare, Clock, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { Tarefa } from '../../../types';
+import { getTodayStrSaoPaulo } from '../../../utils/dateUtils';
 
 interface Central360TasksSectionProps {
   tasks: Tarefa[];
@@ -15,7 +16,7 @@ export const Central360TasksSection: React.FC<Central360TasksSectionProps> = ({
   tarefasConcluidas,
   tarefasAtrasadas
 }) => {
-  const TODAY = new Date('2026-07-07');
+  const TODAY = new Date(getTodayStrSaoPaulo());
 
   const priorityBadges: Record<string, string> = {
     high: 'bg-rose-500/10 text-rose-400 border-rose-500/20',

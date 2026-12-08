@@ -8,6 +8,7 @@ import { calcularValoresDespesa } from '../DespesasAvulsas/despesaAvulsaUtils';
 import { eventBus } from '../../../core/events/EventBus';
 import { DOMAIN_EVENT_TYPES } from '../../../core/events/EventTypes';
 import { generateUUID } from '../../../utils/entityUtils';
+import { CLOUD_HYDRATED_EVENT } from '../../../core/supabase/nexusCloudSync';
 
 interface UseDeslocamentosOptions {
   initialViagens?: ViagemDeslocamento[];
@@ -72,6 +73,18 @@ export function useDeslocamentos(options: UseDeslocamentosOptions = {}) {
   useEffect(() => {
     if (options.initialRotas) setRotas(options.initialRotas);
   }, [options.initialRotas]);
+
+  useEffect(() => {
+    const handleHydrated = () => {
+      if (!options.initialViagens) setViagens(DeslocamentosService.getViagens());
+      if (!options.initialDespesasAvulsas) setDespesasAvulsas(DeslocamentosService.getDespesasAvulsas());
+      if (!options.initialVeiculo) setVeiculo(DeslocamentosService.getVeiculo());
+      if (!options.initialPolitica) setPolitica(DeslocamentosService.getPolitica());
+      if (!options.initialRotas) setRotas(DeslocamentosService.getRotas());
+    };
+    window.addEventListener(CLOUD_HYDRATED_EVENT, handleHydrated);
+    return () => window.removeEventListener(CLOUD_HYDRATED_EVENT, handleHydrated);
+  }, [options.initialViagens, options.initialDespesasAvulsas, options.initialVeiculo, options.initialPolitica, options.initialRotas]);
 
   // Estados de busca e filtros para o Histórico / Relatórios
   const [searchTerm, setSearchTerm] = useState('');

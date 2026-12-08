@@ -61,7 +61,7 @@ export function getNegotiationOverlaps(
   if (!negotiationStartDate) return [];
 
   const negStart = negotiationStartDate;
-  const negEnd = negotiationEndDate || '2026-07-07';
+  const negEnd = negotiationEndDate || getTodayStrSaoPaulo();
 
   const activePeriods = periodosJustificativos.filter(p => p.active);
   const results: OverlapResult[] = [];

@@ -397,8 +397,8 @@ export const TabelaHistoricoRegistros: React.FC<TabelaHistoricoRegistrosProps> =
             </button>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+          <div className="overflow-x-auto overflow-y-auto max-h-[560px] nexus-scrollbar">
+            <table className="w-full min-w-[920px] text-left text-xs">
               <thead className="bg-[#181818] text-[#A0A0A0] uppercase text-[10px] font-mono border-b border-[#222222]">
                 <tr>
                   <th className="py-3 px-4">Tipo & Data</th>
