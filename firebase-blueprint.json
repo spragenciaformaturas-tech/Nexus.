@@ -1,0 +1,131 @@
+{
+  "entities": {
+    "Comissao": {
+      "title": "Comissao",
+      "description": "Comissão de Formatura e detalhes da turma",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "course": { "type": "string" },
+        "university": { "type": "string" },
+        "graduationYear": { "type": "number" },
+        "phase": { "type": "string" },
+        "fundraisingGoal": { "type": "number" },
+        "currentFundraised": { "type": "number" },
+        "studentCount": { "type": "number" },
+        "totalStudentsExpected": { "type": "number" },
+        "statusAlert": { "type": "string" },
+        "alertReason": { "type": "string" },
+        "lastContactDate": { "type": "string" },
+        "nextContactDate": { "type": "string" },
+        "contactFrequencyDays": { "type": "number" },
+        "documents": { "type": "array" },
+        "checklists": { "type": "array" },
+        "signatureDate": { "type": "string" },
+        "negotiationStartDate": { "type": "string" },
+        "negotiationEndDate": { "type": "string" },
+        "projectValue": { "type": "number" },
+        "commissionPercent": { "type": "number" },
+        "membershipGoal": { "type": "number" },
+        "currentMembershipPercent": { "type": "number" },
+        "commissionStatus": { "type": "string" },
+        "commissionNotes": { "type": "string" },
+        "bonusRules": { "type": "array" },
+        "commissionHistory": { "type": "array" },
+        "atendimentoResponsavel": { "type": "string" },
+        "financeiroResponsavel": { "type": "string" },
+        "handoffDate": { "type": "string" },
+        "transitionNotes": { "type": "string" },
+        "courseStartDate": { "type": "string" },
+        "courseEndDate": { "type": "string" }
+      },
+      "required": ["id", "name", "course", "university"]
+    },
+    "Tarefa": {
+      "title": "Tarefa",
+      "description": "Tarefa ou lembrete operacional",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "text": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "done": { "type": "boolean" },
+        "priority": { "type": "string" },
+        "category": { "type": "string" },
+        "linkedComissaoId": { "type": "string" }
+      },
+      "required": ["id", "text", "dueDate", "done", "priority", "category"]
+    },
+    "Reuniao": {
+      "title": "Reuniao",
+      "description": "Reunião ou compromisso agendado",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "dateTime": { "type": "string" },
+        "type": { "type": "string" },
+        "locationOrLink": { "type": "string" },
+        "linkedComissaoId": { "type": "string" },
+        "customParticipant": { "type": "string" },
+        "status": { "type": "string" }
+      },
+      "required": ["id", "title", "dateTime", "type", "locationOrLink", "status"]
+    },
+    "Alerta": {
+      "title": "Alerta",
+      "description": "Alerta ou notificação do sistema",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "type": { "type": "string" },
+        "description": { "type": "string" },
+        "actionText": { "type": "string" },
+        "actionType": { "type": "string" },
+        "linkedComissaoId": { "type": "string" },
+        "resolved": { "type": "boolean" }
+      },
+      "required": ["id", "title", "type", "description", "actionText", "actionType", "linkedComissaoId", "resolved"]
+    },
+    "CalendarioEvento": {
+      "title": "CalendarioEvento",
+      "description": "Evento do calendário acadêmico ou operacional",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "university": { "type": "string" },
+        "startDate": { "type": "string" },
+        "endDate": { "type": "string" },
+        "eventType": { "type": "string" },
+        "impactLevel": { "type": "string" },
+        "observations": { "type": "string" }
+      },
+      "required": ["id", "name", "university", "startDate", "endDate", "eventType", "impactLevel"]
+    }
+  },
+  "firestore": {
+    "comissoes": {
+      "schema": "Comissao",
+      "description": "Coleção de comissões de formatura"
+    },
+    "tarefas": {
+      "schema": "Tarefa",
+      "description": "Coleção de tarefas operacionais"
+    },
+    "reunioes": {
+      "schema": "Reuniao",
+      "description": "Coleção de reuniões agendadas"
+    },
+    "alertas": {
+      "schema": "Alerta",
+      "description": "Coleção de alertas ativos ou resolvidos"
+    },
+    "eventos_academicos": {
+      "schema": "CalendarioEvento",
+      "description": "Coleção de eventos acadêmicos e operacionais"
+    }
+  }
+}

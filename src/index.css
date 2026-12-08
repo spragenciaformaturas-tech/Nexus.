@@ -1,0 +1,48 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-bg-dark: #0B0B0B;
+  --color-card-dark: #141414;
+  --color-border-dark: #222222;
+  --color-brand-gold: #C9A227;
+  --color-brand-gold-hover: #B8860B;
+  --color-brand-gold-dim: rgba(201, 162, 39, 0.12);
+  --color-brand-gold-border: rgba(201, 162, 39, 0.25);
+  
+  /* Vison Petrol Blue Complementary Color */
+  --color-vison-petrol: #0F4C81;
+  --color-vison-petrol-light: #185A93;
+  --color-vison-petrol-dark: #0A3258;
+  --color-vison-petrol-dim: rgba(15, 76, 129, 0.18);
+  --color-vison-petrol-border: rgba(15, 76, 129, 0.4);
+}
+
+/* Custom scrollbars for clean command center dashboards */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #222222;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #C9A227;
+}
+
+body {
+  background-color: #0B0B0B;
+  color: #B8B8B8;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}

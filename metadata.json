@@ -1,0 +1,6 @@
+{
+  "name": "Nexus - Gestão de Formaturas",
+  "description": "Plataforma inteligente Nexus (o cérebro da operação) para gestão de agências de formatura, centralizando comissões, eventos, tarefas e a jornada completa das turmas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
